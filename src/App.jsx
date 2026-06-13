@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useStore from './store/index.js';
 import { createWebSocket } from './api/ws.js';
 import { getSettings, getAgentStatus, getActivity, getJobs } from './api/client.js';
@@ -30,12 +30,12 @@ import CadSettings  from './screens/Settings.jsx';
 })();
 
 // ── Screen router ─────────────────────────────────────────────────────────
-function ScreenRouter({ screen }) {
+function ScreenRouter({ screen, resumeLayout }) {
   switch (screen) {
     case 'dashboard':   return <Dashboard />;
     case 'automatic':   return <Automatic />;
     case 'manual':      return <CadManual />;
-    case 'resume':      return <Resume />;
+    case 'resume':      return <Resume resumeLayout={resumeLayout} />;
     case 'cover':       return <CadCover />;
     case 'history':     return <CadHistory />;
     case 'analytics':   return <CadAnalytics />;
@@ -65,6 +65,7 @@ export default function App() {
     activity, addActivity, setActivity,
     settings, setSettings,
     apiStatus, setApiStatus,
+    notifications,
     notifOpen, toggleNotif, addNotification,
     modalJob, closeJob,
     detailJob, closeDetail,
@@ -75,6 +76,28 @@ export default function App() {
 
   const wsRef = useRef(null);
   const counts = useSidebarCounts(jobs);
+
+  // ── Theme ──────────────────────────────────────────────────────────────
+  const [themeMode, setThemeMode] = useState(() => localStorage.getItem('cad-dark') === '1' ? 'dark' : 'light');
+  const [themeAccent, setThemeAccent] = useState(() => localStorage.getItem('cad-theme') || 'evergreen');
+  const [themeFont, setThemeFont] = useState(() => localStorage.getItem('cad-font') || 'grotesk');
+  const [resumeLayout, setResumeLayout] = useState(() => localStorage.getItem('cad-resume-layout') || 'sidebyside');
+
+  // Keep DOM attrs in sync with state (Settings screen also mutates these directly)
+  useEffect(() => {
+    const handler = () => {
+      const dm = localStorage.getItem('cad-dark');
+      const th = localStorage.getItem('cad-theme');
+      const fn = localStorage.getItem('cad-font');
+      const rl = localStorage.getItem('cad-resume-layout');
+      if (dm !== null) setThemeMode(dm === '1' ? 'dark' : 'light');
+      if (th) setThemeAccent(th);
+      if (fn) setThemeFont(fn);
+      if (rl) setResumeLayout(rl);
+    };
+    window.addEventListener('storage', handler);
+    return () => window.removeEventListener('storage', handler);
+  }, []);
 
   // ── WebSocket ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -133,13 +156,37 @@ export default function App() {
     }).catch(() => {});
   }, []);
 
+  // ── Poll agent status every 5s ─────────────────────────────────────────
+  useEffect(() => {
+    const poll = () => {
+      getAgentStatus().then((s) => {
+        if (!s) return;
+        setRunning(!!s.running);
+        if (s.pace != null) setPace(s.pace);
+        setApiStatus({
+          connected: true,
+          model: s.model || 'Claude Sonnet 4.6',
+          todaySpend: s.today_spend ?? 0,
+        });
+      }).catch(() => {
+        setApiStatus({ connected: false, model: 'Claude Sonnet 4.6', todaySpend: 0 });
+      });
+    };
+    const id = setInterval(poll, 5000);
+    return () => clearInterval(id);
+  }, []);
+
   const userName     = settings?.user_name || 'User';
   const userInitials = userName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'U';
-  const unreadCount  = notifications.filter((n) => !n.read).length;
+  const unreadCount  = notifications.filter((n) => n.unread && !n.read).length;
 
   return (
     <div
-      style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden', background: 'var(--canvas)' }}
+      id="cad-window"
+      data-mode={themeMode}
+      data-theme={themeAccent}
+      data-font={themeFont}
+      style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden', background: 'var(--canvas)', color: 'var(--ink)', fontFamily: 'var(--font-ui)' }}
     >
       {/* Title bar */}
       <CadTitleBar
@@ -163,12 +210,12 @@ export default function App() {
         />
 
         {/* Main content area */}
-        <main
+        <div
+          id="cad-main"
           className="cad-scroll"
-          style={{ flex: 1, overflowY: 'auto', padding: '28px 32px' }}
         >
-          <ScreenRouter screen={screen} />
-        </main>
+          <ScreenRouter screen={screen} resumeLayout={resumeLayout} />
+        </div>
       </div>
 
       {/* Notification panel (always mounted, slides in/out) */}
