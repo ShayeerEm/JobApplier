@@ -1,0 +1,182 @@
+/* ============================================================
+   Cadence — design tokens
+   Mode (light/dark) drives neutrals; theme drives the accent;
+   font pairing drives display + UI typefaces.
+   ============================================================ */
+
+:root {
+  --font-ui: "Hanken Grotesk", system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 13px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+
+  --shadow-sm: 0 1px 2px rgba(20, 26, 22, 0.06), 0 1px 1px rgba(20, 26, 22, 0.04);
+  --shadow-md: 0 6px 18px -8px rgba(20, 26, 22, 0.18), 0 2px 6px -2px rgba(20, 26, 22, 0.10);
+  --shadow-lg: 0 24px 60px -20px rgba(16, 22, 18, 0.30), 0 8px 22px -10px rgba(16, 22, 18, 0.18);
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ---------- Font pairings ---------- */
+[data-font="editorial"] { --font-ui: "Hanken Grotesk", system-ui, sans-serif; --font-display: "Newsreader", Georgia, serif; }
+[data-font="plex"]      { --font-ui: "IBM Plex Sans", system-ui, sans-serif; --font-display: "Spectral", Georgia, serif; }
+[data-font="grotesk"]   { --font-ui: "Schibsted Grotesk", system-ui, sans-serif; --font-display: "Schibsted Grotesk", system-ui, sans-serif; }
+
+/* ---------- Light mode neutrals ---------- */
+[data-mode="light"] {
+  --canvas: #F4F2ED;
+  --surface: #FFFFFF;
+  --surface-2: #FAF8F3;
+  --surface-3: #F1EEE7;
+  --border: #E7E3DA;
+  --border-strong: #D7D2C6;
+  --ink: #1B201C;
+  --ink-2: #545B53;
+  --ink-3: #878E84;
+  --ink-on-accent: #FFFFFF;
+  --titlebar: #ECE9E2;
+  --shadow-color: 20, 26, 22;
+}
+
+/* ---------- Dark mode neutrals ---------- */
+[data-mode="dark"] {
+  --canvas: #0E1110;
+  --surface: #171A18;
+  --surface-2: #1D211E;
+  --surface-3: #232825;
+  --border: #2A2F2B;
+  --border-strong: #3A403B;
+  --ink: #ECEEEA;
+  --ink-2: #A4ABA4;
+  --ink-3: #6E756D;
+  --ink-on-accent: #0E1110;
+  --titlebar: #14110F;
+  --shadow-color: 0, 0, 0;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md: 0 8px 22px -10px rgba(0,0,0,0.6), 0 2px 6px -2px rgba(0,0,0,0.4);
+  --shadow-lg: 0 30px 70px -24px rgba(0,0,0,0.75), 0 10px 26px -12px rgba(0,0,0,0.5);
+}
+
+/* ---------- Accent themes ---------- */
+[data-theme="evergreen"] { --accent-l: #2E7C58; --accent-d: #43A87B; }
+[data-theme="indigo"]    { --accent-l: #4A57C9; --accent-d: #7C87F0; }
+[data-theme="clay"]      { --accent-l: #BC5E38; --accent-d: #E08456; }
+[data-theme="plum"]      { --accent-l: #8A466C; --accent-d: #C079A0; }
+[data-theme="slate"]     { --accent-l: #3F5A78; --accent-d: #7C9BBD; }
+
+[data-mode="light"] { --accent: var(--accent-l); }
+[data-mode="dark"]  { --accent: var(--accent-d); }
+
+/* derived accent surfaces */
+[data-mode] {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-softer: color-mix(in srgb, var(--accent) 8%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 32%, transparent);
+  --accent-ink: color-mix(in srgb, var(--accent) 72%, var(--ink));
+}
+
+/* status colors */
+[data-mode="light"] {
+  --ok: #2E7C58; --ok-soft: color-mix(in srgb, #2E7C58 12%, transparent);
+  --warn: #B5762A; --warn-soft: color-mix(in srgb, #B5762A 14%, transparent);
+  --danger: #B5452F; --danger-soft: color-mix(in srgb, #B5452F 12%, transparent);
+  --info: #3F5A78; --info-soft: color-mix(in srgb, #3F5A78 12%, transparent);
+}
+[data-mode="dark"] {
+  --ok: #56B98A; --ok-soft: color-mix(in srgb, #56B98A 16%, transparent);
+  --warn: #D89B4E; --warn-soft: color-mix(in srgb, #D89B4E 16%, transparent);
+  --danger: #E07A63; --danger-soft: color-mix(in srgb, #E07A63 16%, transparent);
+  --info: #7C9BBD; --info-soft: color-mix(in srgb, #7C9BBD 16%, transparent);
+}
+
+/* ── Global reset ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #0a0a0a;
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent-soft); }
+
+/* ── Scrollbar ── */
+.cad-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.cad-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.cad-scroll::-webkit-scrollbar-thumb:hover { background: var(--ink-3); background-clip: content-box; }
+.cad-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Animations ── */
+@keyframes cadPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.cad-pulse { animation: cadPulse 1.6s var(--ease) infinite; }
+
+@keyframes cadRing { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.25); opacity: 0; } }
+.cad-ring { animation: cadRing 1.8s ease-out infinite; }
+
+@keyframes cadFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cadPop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.cad-typing i {
+  width: 4px; height: 4px; border-radius: 99px;
+  background: var(--accent); display: inline-block;
+  animation: cadPulse 1s infinite;
+}
+.cad-typing i:nth-child(2) { animation-delay: .2s; }
+.cad-typing i:nth-child(3) { animation-delay: .4s; }
+
+/* ── Hover & transition utilities ── */
+.cad-card-hover { transition: transform .16s var(--ease), box-shadow .16s var(--ease), border-color .16s; }
+.cad-card-hover:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+.cad-btn { transition: all .15s var(--ease); }
+.cad-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.cad-btn:active { transform: translateY(0); filter: brightness(.97); }
+.cad-nav-item:hover { background: var(--surface-3) !important; }
+.cad-step:hover { background: var(--surface-3); color: var(--ink); }
+.cad-link:hover { text-decoration: underline; }
+.cad-row-hover:hover { background: var(--surface-2); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* ── Range slider thumb ── */
+.cad-range { -webkit-appearance: none; appearance: none; }
+.cad-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 17px; height: 17px; border-radius: 99px;
+  background: var(--accent); border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0,0,0,.22); cursor: pointer;
+}
+.cad-range::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 99px;
+  background: var(--accent); border: 2px solid var(--surface); cursor: pointer;
+}
+
+/* ── App window layout ── */
+#cad-window {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--canvas);
+  position: relative;
+}
+
+#cad-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 30px 34px 60px;
+}
